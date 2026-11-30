@@ -64,3 +64,12 @@ Extensive examples are gven in the vignette, which can also be viewed
 at:
 
 <https://rmendels.github.io/Using_plotdap.html>
+
+## Other
+
+Generative AI tools have been used to assist in the development and 
+maintenance of this package, including code 
+generation, refactoring, testing, code review and documentation. 
+All AI-assisted contributions are subject to human review and validation. 
+The package authors retain responsibility for the correctness, quality and licensing 
+of the code.

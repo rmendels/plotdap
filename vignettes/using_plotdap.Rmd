@@ -34,9 +34,10 @@ The R package **plotdap** makes it easy to visualize 'tabledap' and 'griddap' ob
 
 A user who desires fine control of their maps should learn how to map the data themselves - some examples are give in the `rerddap` vignette. But `plotdap` provides a simplified workflow of obtaining data using `rerddap` and quickly and simply mapping the data. In what follows we go over how to install `plotdap` and it's basic usage, as well as how to utilize some of the more important options in the package in order to improve the map.
 
-A new feature is that the function `bbox_set()` can now be used to create interactive plots using `plotly::ggplotly()`, see [Interactive `plotdap` objects and `bbox_set()`](#interactive).
+Previous updates added the function `bbox_set()` can now be used to create interactive plots using `plotly::ggplotly()`, see [Interactive `plotdap` objects and `bbox_set()`](#interactive). Also added was the function `add_griddap_contours()` which adds contours to any `plotdap::add_griddap()` object, see [Contour Plots](#contours).
 
-A second new feature is the function `add_griddap_contours()` which adds contours to any `plotdap::add_griddap()` object, see [Contour Plots](#contours).
+Version 1.3.0 brings several new features as well as a significant code refactoring and improvements that make the code both faster and easier to maintain, and the images cleaner. New functions include `add_griddap_vectors()` for plotting vectors,  such as wind;  `add_bathymetry()` which adds bathymetry contours to a plot;  `add_tabledap()` now allows separate tracks to be plotted together wiht different colors for each track which can be displayed as lines; and `add_griddap()` now uses the package `rqster` as the default for faster and cleaner graphics,  but with the option to use polygons with `geom_sf()`,  which was the original method for plotting grids.  When `plotdap` was initially developed converting to polygons to use with `geom_sf()` was the only way to be able to use the full suite of avaiable projections.
+
 
 ## Installation
 

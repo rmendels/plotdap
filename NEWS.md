@@ -1,4 +1,4 @@
-# plotdap 1.2.1 (development)
+# plotdap 1.3.0
 
 - New function 'add_griddap_vectors()' draws arrows for vector fields such
   as winds or currents from the u/v components in a 'griddap()' result, for
