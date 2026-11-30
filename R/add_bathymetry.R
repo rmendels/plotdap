@@ -27,7 +27,9 @@
 #' @param linewidth the contour line width (\code{type = "contour"}).
 #' @param fill the color scale for shading (\code{type = "shade"}); either a
 #' \code{cmocean} palette name or a vector of colors.
-#' @return A plotdap object
+#' @return A plotdap object. If the bathymetry cannot be downloaded (for
+#' example the server is unavailable), a message says so and \code{plot} is
+#' returned unchanged.
 #' @details Layers are drawn in the order they are added. For shading under
 #' your data, call \code{add_bathymetry(type = "shade", xlim = , ylim = )}
 #' first; for contours over your data, call it last.
@@ -65,6 +67,9 @@ add_bathymetry <- function(plot, type = c("contour", "shade"),
     lims <- .bathy_limits(plot, xlim, ylim)
     bathy <- .fetch_bathymetry(lims$xlim, lims$ylim, dataset, url, field,
                                maxpixels)
+    # server unavailable: .fetch_bathymetry() has already said why, so
+    # return the map without bathymetry rather than failing
+    if (is.null(bathy)) return(plot)
   } else if (!is.grid(bathy)) {
     stop("The `bathy` argument must be a `griddap()` object", call. = FALSE)
   }
@@ -82,8 +87,8 @@ add_bathymetry <- function(plot, type = c("contour", "shade"),
 
   # contours
   nms <- names(bathy$data)
-  lat_col <- nms[grep(latPattern(), nms)][1]
-  lon_col <- nms[grep(lonPattern(), nms)][1]
+  lat_col <- grep(latPattern(), nms, value = TRUE)[1]
+  lon_col <- grep(lonPattern(), nms, value = TRUE)[1]
   contour_data <- as.data.frame(bathy$data)
   contour_data[[lon_col]] <- ifelse(contour_data[[lon_col]] > 180,
                                     contour_data[[lon_col]] - 360,
@@ -144,11 +149,10 @@ add_bathymetry <- function(plot, type = c("contour", "shade"),
     if (length(bbs) == 0) data_lims <- list(xlim = NULL, ylim = NULL)
   }
   if (is.null(data_lims$xlim) || is.null(data_lims$ylim) ||
-      any(!is.finite(c(data_lims$xlim, data_lims$ylim)))) {
+      !all(is.finite(c(data_lims$xlim, data_lims$ylim)))) {
     stop("add_bathymetry(): no data layers to take the area from; ",
          "give `xlim` and `ylim` (degrees)", call. = FALSE)
   }
-
   crs <- plot$crs
   lonlat <- !inherits(crs, "crs") || is.na(crs) || isTRUE(sf::st_is_longlat(crs))
   ll <- if (lonlat) data_lims else
@@ -159,28 +163,42 @@ add_bathymetry <- function(plot, type = c("contour", "shade"),
 
 # Download topography for the area, thinned to about maxpixels cells.
 .fetch_bathymetry <- function(xlim, ylim, dataset, url, field, maxpixels) {
-  info <- rerddap::info(dataset, url = url)
+  fail <- function(step, e) {
+    message("add_bathymetry(): could not ", step, " '", dataset, "' from ",
+            url, "; the server may be unavailable.\n  ",
+            conditionMessage(e))
+    NULL
+  }
+
+  info <- tryCatch(
+    rerddap::info(dataset, url = url),
+    error = function(e) fail("get metadata for", e)
+  )
+  if (is.null(info)) return(invisible(NULL))
+
   dims <- info$alldata
   spacing <- function(dim_name) {
     att <- dims[[dim_name]]
     sp <- suppressWarnings(as.numeric(
       att$value[att$attribute_name == "average_spacing"]))
-    if (length(sp) == 0 || is.na(sp)) 1 / 60 else abs(sp[1])
+    if (length(sp) == 0 || is.na(sp[1])) 1 / 60 else abs(sp[1])
   }
   dlat <- spacing("latitude")
   dlon <- spacing("longitude")
   ncells <- (diff(ylim) / dlat) * (diff(xlim) / dlon)
   stride <- max(1, ceiling(sqrt(ncells / maxpixels)))
 
-  rerddap::griddap(
-    info,
-    latitude = ylim,
-    longitude = xlim,
-    stride = stride,
-    fields = field
+  tryCatch(
+    rerddap::griddap(
+      info,
+      latitude = ylim,
+      longitude = xlim,
+      stride = stride,
+      fields = field
+    ),
+    error = function(e) fail("download data for", e)
   )
 }
-
 # Add a `depth` column: positive below sea level, NA on land.
 .with_depth <- function(bathy, field) {
   out <- unclass(bathy)

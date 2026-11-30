@@ -57,7 +57,9 @@ the request is thinned (with an ERDDAP stride) to stay near this.}
 \code{cmocean} palette name or a vector of colors.}
 }
 \value{
-A plotdap object
+A plotdap object. If the bathymetry cannot be downloaded (for
+example the server is unavailable), a message says so and \code{plot} is
+returned unchanged.
 }
 \description{
 \code{add_bathymetry} adds ocean depth, either as depth contour lines or

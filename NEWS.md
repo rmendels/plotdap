@@ -11,6 +11,8 @@
 - New function 'add_bathymetry()' adds ocean depth as contour lines
   ('type = "contour"') or shading ('type = "shade"'), fetched from ETOPO1 on
   ERDDAP for the area of the map (or a user-supplied 'griddap()' result).
+  If the server cannot be reached it gives a message and returns the map
+  unchanged instead of failing.
 - New arguments 'baseline' and 'baseline_var' in 'add_griddap()' map
   anomalies ('var' minus a number, or minus another 'griddap()' result such
   as a climatology, averaged over time and interpolated onto the same grid).
