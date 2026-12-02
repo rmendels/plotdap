@@ -40,6 +40,7 @@
 - Map limits on projected maps are now correct when contour layers from
   'add_griddap_contours()' are present, and layers added with 'add_ggplot()'
   that are not 'sf' objects no longer cause an error when printing.
+- Agentic skills
 
 # plotdap 1.2.0
 
