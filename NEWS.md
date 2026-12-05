@@ -1,5 +1,11 @@
 # plotdap 1.3.0
 
+- New function 'griddap_select_time()' returns a copy of a 'griddap()' result
+  holding only one time period, so it can be mapped without reducing several
+  time periods to one. The time can be given as the full time string, a date
+  alone, a 'Date' or a 'POSIXct'. If the time is not in the object it gives a
+  message listing the times the object contains and returns 'NULL' instead of
+  failing.
 - New function 'add_griddap_vectors()' draws arrows for vector fields such
   as winds or currents from the u/v components in a 'griddap()' result, for
   both the 'ggplot2' and 'base' methods. Arrows are block averages of the

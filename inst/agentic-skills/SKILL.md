@@ -1,6 +1,6 @@
 ---
 name: plotdap
-description: Help users write correct R code with plotdap to map and animate rerddap tabledap()/griddap() output. Use when users call plotdap(), add_tabledap(), add_griddap(), add_griddap_vectors(), add_bathymetry(), add_ggplot(), add_griddap_contours(), or bbox_set(), or need help with map projections (crs), color scales (cmocean/viridis), animation over time (gganimate), wind/current arrows, glider/drifter/animal tracks, bathymetry, anomaly maps, or layering multiple ERDDAP(TM) datasets on one map.
+description: Help users write correct R code with plotdap to map and animate rerddap tabledap()/griddap() output. Use when users call plotdap(), add_tabledap(), add_griddap(), add_griddap_vectors(), add_bathymetry(), add_ggplot(), add_griddap_contours(), griddap_select_time(), or bbox_set(), or need help with map projections (crs), color scales (cmocean/viridis), animation over time (gganimate), wind/current arrows, glider/drifter/animal tracks, bathymetry, anomaly maps, or layering multiple ERDDAP(TM) datasets on one map.
 metadata:
   author: Roy Mendelssohn (@rmendels)
   version: "1.1"
@@ -98,6 +98,12 @@ p <- plotdap(mapTitle = "Average wind over time") %>%
 # one time step
 p1 <- plotdap() %>% add_griddap(QMwind, ~x_wind, time = "2016-12-16T00:00:00Z")
 
+# or subset the grid to one time step first (accepts "2016-12-16", a Date or POSIXct)
+wind_dec <- griddap_select_time(QMwind, "2016-12-16")
+if (!is.null(wind_dec)) {
+  p1 <- plotdap() %>% add_griddap(wind_dec, ~x_wind)
+}
+
 # animate instead of reducing — ggplot2 method + gganimate required
 p_anim <- plotdap() %>%
   add_griddap(QMwind, ~x_wind, animate = TRUE)
@@ -106,6 +112,8 @@ p_anim <- plotdap() %>%
 `maxpixels` (default 10000) controls resolution: larger grids are resampled down to about that many cells, with a message saying so. The default is small so default plots are quick; values of 100000 or more are practical with the ggplot2 method.
 
 `render = "polygon"` (ggplot2 method only) draws each cell as a polygon, as plotdap 1.2.x did. It is much slower; the default `"raster"` is almost always what you want.
+
+`griddap_select_time(grid, time)` returns a copy of `grid` holding only that time step. `time` can be the exact time string, a date alone (`"2016-12-16"` or a `Date`, matching the time step on that day) or a `POSIXct`. If `time` is not in the grid, or a date matches several time steps (e.g. hourly data), it gives a message listing the grid's times (`unique(grid$data$time)`) and returns `NULL` invisibly, with no error — so check for `NULL` before plotting. `grid$summary$filename` still points to the full original file.
 
 **Wrong pattern:** passing a multi-time-step grid with the default `time = mean` and expecting an animation — without `animate = TRUE` it silently collapses to one averaged frame. Multi-timestep grid + `animate = FALSE` (default) + `time` that doesn't fully reduce it → hard `stop()`: `"The 'time' argument hasn't reduced the raster down to a single layer."`
 
@@ -283,7 +291,8 @@ With a grid layer, plotly prints a long warning beginning `'heatmap' objects don
 | Naming lat/lon columns something other than `lat`/`lats`/`latitude` or `lon`/`lons`/`longitude` | `add_tabledap()` can't find them and warns; rename the columns first |
 | Expecting `animate = TRUE` to work with `method = "base"` | Animation requires `method = "ggplot2"` (and the `gganimate` package) — base silently warns and ignores it |
 | Multi-time-step grid, `animate = FALSE`, `time` that doesn't reduce it to one layer | `stop()`: set `animate = TRUE`, or give `time` a reducing function/matching time string |
-| `time = "2016-12-16"` when the grid's times are `"2016-12-16T00:00:00Z"` | The string must match a time value exactly. A mismatch warns "The `time` argument doesn't match any of time values" (listing the valid ones), then fails with "invalid layer names" |
+| `time = "2016-12-16"` when the grid's times are `"2016-12-16T00:00:00Z"` | `add_griddap(time = )` must match a time value exactly. A mismatch warns "The `time` argument doesn't match any of time values" (listing the valid ones), then fails with "invalid layer names". Use `griddap_select_time(grid, "2016-12-16")` first, which also accepts a date alone |
+| Passing the result of `griddap_select_time()` straight to `add_griddap()` | It returns `NULL` (with a message) when the time isn't in the grid; check `is.null()` first |
 | Calling `bbox_set()` on a `method = "base"` plot | `bbox_set()` only works on `ggplotdap` (ggplot2-method) objects |
 | Adding layers to, or calling `bbox_set()` on, the result of `bbox_set()` | It returns a plain ggplot (a second `bbox_set()` errors "object passed not a plotdap object"); finish all `add_*()` calls first, then call `bbox_set()` once |
 | `ggplotly()` without `tooltip = "text"` after `bbox_set(interactive = TRUE)` | Pass `tooltip = "text"` to get the lon/lat/value tooltips |
@@ -306,6 +315,7 @@ With a grid layer, plotly prints a long warning beginning `'heatmap' objects don
 | Add point data | `add_tabledap(plot, table, var, ...)` |
 | Add tracks (glider, drifter, float, ship, tag) | `add_tabledap(plot, table, var, group = ~id)` |
 | Add gridded data | `add_griddap(plot, grid, var, ...)` |
+| Keep one time step of a grid | `griddap_select_time(grid, time)` — `NULL` plus a message if `time` isn't in it |
 | Map an anomaly | `add_griddap(plot, grid, var, baseline = <number or griddap>)` |
 | Add wind/current arrows | `add_griddap_vectors(plot, grid, ~u, ~v, ...)` |
 | Add depth contours or shading | `add_bathymetry(plot, type = "contour"/"shade", ...)` |

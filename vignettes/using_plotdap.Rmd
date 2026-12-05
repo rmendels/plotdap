@@ -32,13 +32,13 @@ library(rerddap)
 
 The R package **plotdap** makes it easy to visualize 'tabledap' and 'griddap' objects obtained via the [**rerddap**](https://CRAN.R-project.org/package=rerddap) package. Maps can be made using either `base` or `ggplot2` graphics, and the user does not need to know the intricacies of obtaining continental outlines, projections, and combining those with the data to form maps. Animations of the data are also readily obtained. `plotdap` works in a similar fashion with either tables or grids returned by `rerddap` further simplifying the mapping process.
 
-A user who desires fine control of their maps should learn how to map the data themselves - some examples are given in the `rerddap` vignette. But `plotdap` provides a simplified workflow of obtaining data using `rerddap` and quickly and simply mapping the data. In what follows we go over how to install `plotdap` and it's basic usage, as well as how to utilize some of the more important options in the package in order to improve the map.
+A user who desires fine control of their maps should learn how to map the data themselves - some examples are given in the `rerddap` vignette. But **plotdap** provides a simplified workflow of obtaining data using `rerddap` and quickly and simply mapping the data. In what follows we go over how to install **plotdap** and it's basic usage, as well as how to utilize some of the more important options in the package in order to improve the map.
 
-Previous updates added the function `bbox_set()` can now be used to create interactive plots using `plotly::ggplotly()`, see [Interactive `plotdap` objects and `bbox_set()`](#interactive). Also added was the function `add_griddap_contours()` which adds contours to any `plotdap::add_griddap()` object, see [Contour Plots](#contours).
+Previous updates added the function `bbox_set()` which can be used to create interactive plots using `plotly::ggplotly()`, see [Interactive plotdap objects and bbox_set()](#interactive). Also added was the function `add_griddap_contours()` which adds contours to any `plotdap::add_griddap()` object, see [Contour Plots](#contours).
 
 Version 1.3.0 brings several new features as well as a significant code refactoring and improvements that make the code both faster and easier to maintain, and makes the images cleaner. New functions include `add_griddap_vectors()` for plotting vectors, such as wind; `add_bathymetry()` which adds bathymetry contours to a plot; `add_tabledap()` now allows separate tracks to be plotted together with different colors for each, track which can be displayed as lines; and `add_griddap()` now uses the package `rqster` as the default for faster and cleaner graphics, but with the option to use polygons with `geom_sf()`, which was the original method for plotting grids. When `plotdap` was initially developed converting to polygons to use with `geom_sf()` was the only way to be able to use the full suite of available projections.
 
-Also included are agentic skills for all of the `plotdap` functions.
+Also included are agentic skills for all of the **plotdap** functions.
 
 ## Installation
 
@@ -51,12 +51,12 @@ install.packages("plotdap")
 and the development version can be installed with:
 
 ```{r, eval = FALSE}
-devtools::install_github('rmendels/plotdap')
+remotes::install_github("rmendels/plotdap@dev")
 ```
 
 ## Main Functions
 
-`plotdap` works much like `ggplot2` in that graphics are built-up by adding layers. The main function that initializes all `plotdap` maps is:
+**plotdap** works much like `ggplot2` in that graphics are built-up by adding layers. The main function that initializes all **plotdap** maps is:
 
 `plotdap <- function(method = c("ggplot2", "base"), mapData = maps::map('world', plot = FALSE, fill = TRUE), crs = NULL, datum = sf::st_crs(4326), mapTitle = NULL, mapFill = "gray80", mapColor = "gray90", ...)`
 
@@ -88,9 +88,9 @@ and where needed there is a utility function that changes the bounding box of th
 
 `bbox_set <- function(plotobj, landmask = TRUE, xlim = NULL, ylim = NULL, interactive = FALSE)`
 
-## Getting started with `plotdap()`
+## Getting started with **plotdap**
 
-The `plotdap()` function makes it easy to visualize data acquired via `rerddap::tabledap()` or `rerddap::griddap()`. Regardless of the data you want to visualize, you always start a plot via `plotdap()`, where you may specify some "global" plotting options. Subsequent sections will demonstrate how to add tables/grids via `add_tabledap()`/`add_griddap()` as well as related functions, but for now we'll focus on options provided by `plotdap()`. Most importantly, the first argument decides whether base 'R' graphics or [ggplot2](https://cran.r-project.org/package=ggplot2) graphics should be used for the actual plotting.
+**plotdap** makes it easy to visualize data acquired via `rerddap::tabledap()` or `rerddap::griddap()`. Regardless of the data you want to visualize, you always start a plot via `plotdap()` function, where you may specify some "global" plotting options. Subsequent sections will demonstrate how to add tables/grids via `add_tabledap()`/`add_griddap()` as well as related functions, but for now we'll focus on options provided by `plotdap()`. Most importantly, the first argument decides whether base 'R' graphics or [ggplot2](https://cran.r-project.org/package=ggplot2) graphics should be used for the actual plotting.
 
 ```{r world, fig.align = 'center', fig.height = 4, fig.width = 5}
 library(plotdap)
@@ -154,7 +154,7 @@ add_griddap(plotdap(mapData = w), viirsSST, ~sst, fill = "thermal" )
 
 ![](viirs_hires.png)
 
-Maps that cross the dateline work better using the "world2" or "world2Hires" databases frpm the `mapdata` package. There is a known problem with that continental database in that polygons from certain countries cause artificial lines in the map, and must removed, as done below.
+Maps that cross the dateline work better using the "world2" or "world2Hires" databases from the `mapdata` package. There is a known problem with those continental databases in that polygons from certain countries cause artificial lines in the map, and must removed, as done below.
 
 ```{r world2Hires, fig.align = 'center', fig.height = 3, fig.width = 5,  message = FALSE, warning = FALSE}
 xpos <- c(135.25, 240.25)
@@ -457,7 +457,7 @@ soda70 <- rerddap::griddap(soda70Info,
 
 Unfortunately some recent changes in `ggplot2` make it so `plotdap`can no longer directly cross the dateline, but it can be tricked into doing so. Since the data cross the dateline, it is necessary to use the “world2Hires” continental outlines in the package `mapdata` which is Pacific Ocean centered. Unfortunatley there is a small problem where the outlines from certain countries wrap and mistakenly appear in plots, and those countries must be removed, as done below.
 
-By using the function 'add_ggplot()' `plotdap` cna still produce the desired plot:
+By using the function 'add_ggplot()' `plotdap` can still produce the desired plot:
 
 ```{r soda70, echo= TRUE, eval = FALSE}
 remove <- c("UK:Great Britain", "France", "Spain", "Algeria", "Mali", 
@@ -479,7 +479,7 @@ p
 
 ```
 
-![Soda 70m Subsurface Temperature](soda70.png) 
+![Soda 70m Subsurface Temperature](soda70.png)
 
 An advantage of still using `plotdap` over just using `ggplot2` directly is the result is still a `plotdap` object in case it is desired to use `plotdap` to combine several `rerddap` extracts.
 
@@ -650,7 +650,7 @@ p |> add_griddap_contours(murSST$data, "analysed_sst",
 
 ## Vector Plots {#vectors}
 
-For appropriate datasets,  such as the wind dataset above,  vector plots can be made.  Here the wind vectors are overlaid on the wind magnitude:
+For appropriate datasets, such as the wind dataset above, vector plots can be made. Here the wind vectors are overlaid on the wind magnitude:
 
 ```{r, echo = TRUE, eval = FALSE}
 p <- plotdap()
@@ -662,7 +662,6 @@ p
 ![Wind Vectors](wind_vectors.png)
 
 <br><br><br>
-
 
 ## Interactive `plotdap` objects and `bbox_set()` {#interactive}
 
