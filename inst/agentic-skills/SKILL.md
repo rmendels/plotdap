@@ -3,11 +3,33 @@ name: plotdap
 description: Help users write correct R code with plotdap to map and animate rerddap tabledap()/griddap() output. Use when users call plotdap(), add_tabledap(), add_griddap(), add_griddap_vectors(), add_bathymetry(), add_ggplot(), add_griddap_contours(), griddap_select_time(), or bbox_set(), or need help with map projections (crs), color scales (cmocean/viridis), animation over time (gganimate), wind/current arrows, glider/drifter/animal tracks, bathymetry, anomaly maps, or layering multiple ERDDAP(TM) datasets on one map.
 metadata:
   author: Roy Mendelssohn (@rmendels)
-  version: "1.1"
+  version: "1.2"
 license: MIT
 ---
 
 plotdap maps and animates data pulled via `rerddap`'s `tabledap()`/`griddap()` functions in a one-line-per-layer pipeline, in either `ggplot2` or base graphics.
+
+## Workflow: Write the Script, Get Approval, Then Run It
+
+These rules apply to every request, including a quick "just show me a map of ...". **Never produce a map, plot, number or data summary on your own without first showing the code that makes it.**
+
+1. **Write the complete R script first.** It must run on its own in a fresh R session:
+   - `library()` calls for every package used (`plotdap`, `rerddap`, `magrittr`, ...).
+   - The ERDDAP server URL (`url = "https://.../erddap/"`, even for the default server), the dataset ID, and every constraint written out: variables, longitude/latitude limits, depth, and explicit times. Don't use `'last'` or a relative time unless the user asks for "the latest" data. In that case also save the times actually returned (`unique(x$data$time)`).
+   - All plotdap calls, then code that saves the result to a named file: `ggplot2::ggsave()` or `png()`/`dev.off()` for a map, `gganimate::anim_save()` for an animation, `saveRDS()` or `write.csv()` for data.
+   - Code that saves each fetched data object right after it is fetched: `saveRDS(sst, "<script-name>_sst.rds")`. Data on ERDDAP can change: near-real-time data is replaced by reprocessed versions, and values are revised. The `rerddap` cache can also be cleared. The saved object lets the result be rebuilt later from exactly the data used. For a `griddap()` result, also copy its `.nc` file (`file.copy(sst$summary$filename, "<script-name>_sst.nc")`), because the object only points to the file in the cache.
+   - At the end, a record of where the data came from and of the environment, written to `<script-name>_provenance.txt`:
+     - for each fetched object, the request URL (`attr(x, "url")`);
+     - the dataset's `date_created` and `date_modified` global attributes from `rerddap::info(<dataset id>, url = <server>)$alldata$NC_GLOBAL`, when the server provides them;
+     - the date and time the data was fetched;
+     - `capture.output(sessionInfo())`.
+   - A header comment giving the fetch date, and saying that to rebuild the result from the saved data, replace each fetch call with `readRDS()` of the saved file.
+2. **Save the script** under a descriptive name in the user's project (for example `scripts/sst_monterey_2024-06.R`, or next to the user's other code), before anything is run. Tell the user the path.
+3. **Show the script and ask for approval.** Briefly say what it will fetch, about how much data, and which files it will write. Don't run it, or any part of it, until the user says yes.
+4. **Run the saved file** after approval, with `Rscript <path>` or `source("<path>")`. Never run a different, edited or one-off version. Report the files it wrote, including the saved data and the provenance record.
+5. **To change anything, edit the saved script first.** This covers a different color scale, area, time or projection, and fixing an error. Show the change, get approval again, then run the file again. The saved script must always be the exact code behind the latest result.
+
+If R can't be run where you are, still write and save the script, and give the user the command that runs it.
 
 ## Core Pattern: plotdap() → add_*() → (add_ggplot() | print)
 
