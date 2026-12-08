@@ -38,6 +38,8 @@ Previous updates added the function `bbox_set()` which can be used to create int
 
 Version 1.3.0 brings several new features as well as a significant code refactoring and improvements that make the code both faster and easier to maintain, and makes the images cleaner. New functions include `add_griddap_vectors()` for plotting vectors, such as wind; `add_bathymetry()` which adds bathymetry contours to a plot; `add_tabledap()` now allows separate tracks to be plotted together with different colors for each, track which can be displayed as lines; and `add_griddap()` now uses the package `rqster` as the default for faster and cleaner graphics, but with the option to use polygons with `geom_sf()`, which was the original method for plotting grids. When `plotdap` was initially developed converting to polygons to use with `geom_sf()` was the only way to be able to use the full suite of available projections.
 
+`add_griddap()` now has a two new options,"baseline" and "baseline_var". The "baseline" option can be used to plot anomalies, or more accurately "differences", where the the two options combined allow for a rich variety of differences to be calculated, include relative to a fixed number, relative to a second "griddap" object, or one field in a "griddap" object relative to all the fields in the object, such as one field relative to the mean of all the fields.
+
 Also included are agentic skills for all of the **plotdap** functions.
 
 ## Installation
@@ -87,6 +89,10 @@ Existing plots that use `ggplot2` can be modified using `ggplot2` features by:
 and where needed there is a utility function that changes the bounding box of the plot:
 
 `bbox_set <- function(plotobj, landmask = TRUE, xlim = NULL, ylim = NULL, interactive = FALSE)`
+
+There is also a new utility function to pull out one time period from a `griddap()` object with multiple time periods - the new object will be a valid `griddap()` object:
+
+`griddap_select_time <- function(grid, time)`
 
 ## Getting started with **plotdap**
 
@@ -322,7 +328,24 @@ p2
 
 ```
 
-![](winds.png)
+![](winds.png) \### Extracting a single time period
+
+In order to plot a `griddap()` object has multiple time periods in **plotdap** a function must be given that reduces the object to a single period, such as a pixel by pixel mean. Often though it is desired to plot a single time period. To simplify this a new function `griddap_select_time()` will do that for a given time period defined as a character string. If the time period exists in the dataset, a new object is returned that onl has the single time period, otherwise an error is thrown and a message is given as to how to find the actual times.
+
+### Plotting anomalies
+
+New arguments 'baseline' and 'baseline_var' in 'add_griddap()' map anomalies ('var' minus a number, or minus another 'griddap()' result such as a climatology, averaged over time and interpolated onto the same grid). Anomalies default to the diverging 'balance' palette with limits symmetric about zero; animated grids show the anomaly for each time step.
+
+For example for the QMwind wind data to plot the diffence in the x_wind in one time period from the mean of the three time periods:
+
+```{r, echo = TRUE, eval = FALSE}
+p <- plotdap(mapTitle = "December 2016 x_wind anomaly")
+p <- add_griddap(p, QMwind, ~x_wind, 
+      time ="2016-12-16T00:00:00Z", baseline = QMwind)
+p
+```
+
+![](qwind_x_anomaly.png)
 
 ### Changing the layer order
 
@@ -416,8 +439,7 @@ My default, `plotdap()` uses the global "world" database from the `map` package,
 To map the VIIRS SST data from the previous section using a subsetted, high-resolution continental outline, first the subset is defined for the high-resolution database:
 
 ```{r hires}
-w <- map("worldHires", xlim = c(-130., -114), ylim = c(30., 42.), 
-         fill = TRUE, plot = FALSE)
+w <- map("worldHires", xlim = c(-130., -114), ylim = c(30., 42.), fill = TRUE, plot = FALSE)
 ```
 
 and then plotted, with the landmask option:
