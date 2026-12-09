@@ -16,3 +16,10 @@ myPlot.png
 ^CRAN-SUBMISSION$
 ^\.positai$
 ^\.claude$
+^\.git$
+^plotdap-suggestions\.md
+^add_griddap_proposed\.R$
+
+
+^dev_plots$
+^Rplots\.pdf$

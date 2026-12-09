@@ -1,7 +1,6 @@
-## contour plots, some refactoring
-
+## Additional plots, a lot of refractoring
 ## Test environments
-* local OS X install, R 4.6.0 
+* local OS X install, R 4.6.2
 * macOS-builder
 * win-builder (devel and release)
 * r-universe all platforms.
@@ -12,4 +11,4 @@ All OK
 
 ### Reverse Dependencies
 
-I am the maintainer of 'rerddapXtracto' and have tested that with this version of 'plotdap' 
+I am the maintainer of 'rerddapXtracto' and 'rerddap' and have tested those with this version of 'plotdap' 
